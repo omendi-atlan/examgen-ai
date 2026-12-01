@@ -20,6 +20,7 @@ type GeneratedQuestion = {
   options?: string[];
   answer: string;
   explanation: string;
+  visualDescription?: string;
 };
 
 type GeneratedExam = {
@@ -69,6 +70,8 @@ function validateExam(value: unknown, subject: string, totalMarks: number, durat
     if (!DIFFICULTIES.includes(item.difficulty as Difficulty)) return false;
     if (typeof item.answer !== "string" || item.answer.length > 5000) return false;
     if (typeof item.explanation !== "string" || item.explanation.length > 5000) return false;
+    if (item.visualDescription !== undefined &&
+        (typeof item.visualDescription !== "string" || item.visualDescription.length > 1000)) return false;
     const objective = item.type === "multiple_choice" || item.type === "dropdown";
     if (objective) {
       if (!Array.isArray(item.options) || item.options.length < 2 || item.options.length > 6 ||
