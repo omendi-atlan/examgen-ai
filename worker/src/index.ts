@@ -4,6 +4,9 @@ export interface Env {
   OPENAI_API_KEY: string;
   OPENAI_MODEL?: string;
   ALLOWED_ORIGIN?: string;
+  API_RATE_LIMITER: {
+    limit(options: { key: string }): Promise<{ success: boolean }>;
+  };
 }
 
 type QuestionType = "multiple_choice" | "dropdown" | "short_answer" | "long_answer" | "numeric";
@@ -110,6 +113,12 @@ export default {
       return response({ error: "Not found." }, 404, origin, allowed);
     }
     if (!env.OPENAI_API_KEY) return response({ error: "AI service is not configured." }, 503, origin, allowed);
+
+    const clientKey = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    const rateLimit = await env.API_RATE_LIMITER.limit({ key: clientKey });
+    if (!rateLimit.success) {
+      return response({ error: "Rate limit exceeded. Please wait before generating another assessment." }, 429, origin, allowed);
+    }
 
     const contentLength = Number(request.headers.get("Content-Length") ?? "0");
     if (contentLength > 16_384) return response({ error: "Request is too large." }, 413, origin, allowed);
