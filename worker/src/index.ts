@@ -111,9 +111,19 @@ export default {
     const contentLength = Number(request.headers.get("Content-Length") ?? "0");
     if (contentLength > 16_384) return response({ error: "Request is too large." }, 413, origin, allowed);
 
+    let rawBody: string;
+    try {
+      rawBody = await request.text();
+    } catch {
+      return response({ error: "Request body could not be read." }, 400, origin, allowed);
+    }
+    if (new TextEncoder().encode(rawBody).byteLength > 16_384) {
+      return response({ error: "Request is too large." }, 413, origin, allowed);
+    }
+
     let input: unknown;
     try {
-      input = await request.json();
+      input = JSON.parse(rawBody);
     } catch {
       return response({ error: "Request body must be valid JSON." }, 400, origin, allowed);
     }
