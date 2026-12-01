@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import worker from "../worker/src/index.ts";
 
 const origin = "https://omendi-atlan.github.io";
-const env = { OPENAI_API_KEY: "test-key", ALLOWED_ORIGIN: origin };
+const env = {
+  OPENAI_API_KEY: "test-key",
+  ALLOWED_ORIGIN: origin,
+  API_RATE_LIMITER: { limit: async () => ({ success: true }) }
+};
 
 function generatedExam() {
   return {
@@ -55,6 +59,18 @@ test("health endpoint responds without exposing provider configuration", async (
   );
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: "ok", service: "examgen-ai-api" });
+});
+
+test("rejects generation when the configured rate limit is exceeded", async () => {
+  const limitedEnv = {
+    ...env,
+    API_RATE_LIMITER: { limit: async () => ({ success: false }) }
+  };
+  const response = await callWorker(JSON.stringify({
+    subject: "Statistics", topics: ["Mean"], totalMarks: 5,
+    durationMinutes: 30, mode: "practice", difficulty: "balanced"
+  }), { env: limitedEnv });
+  assert.equal(response.status, 429);
 });
 
 test("rejects request bodies over 16 KiB even without a Content-Length header", async () => {
