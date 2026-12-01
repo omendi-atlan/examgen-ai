@@ -4,6 +4,9 @@ export interface Env {
   OPENAI_API_KEY: string;
   OPENAI_MODEL?: string;
   ALLOWED_ORIGIN?: string;
+  API_RATE_LIMITER: {
+    limit(options: { key: string }): Promise<{ success: boolean }>;
+  };
 }
 
 type QuestionType = "multiple_choice" | "dropdown" | "short_answer" | "long_answer" | "numeric";
@@ -20,6 +23,7 @@ type GeneratedQuestion = {
   options?: string[];
   answer: string;
   explanation: string;
+  visualDescription?: string;
 };
 
 type GeneratedExam = {
@@ -69,6 +73,8 @@ function validateExam(value: unknown, subject: string, totalMarks: number, durat
     if (!DIFFICULTIES.includes(item.difficulty as Difficulty)) return false;
     if (typeof item.answer !== "string" || item.answer.length > 5000) return false;
     if (typeof item.explanation !== "string" || item.explanation.length > 5000) return false;
+    if (item.visualDescription !== undefined &&
+        (typeof item.visualDescription !== "string" || item.visualDescription.length > 1000)) return false;
     const objective = item.type === "multiple_choice" || item.type === "dropdown";
     if (objective) {
       if (!Array.isArray(item.options) || item.options.length < 2 || item.options.length > 6 ||
@@ -108,12 +114,28 @@ export default {
     }
     if (!env.OPENAI_API_KEY) return response({ error: "AI service is not configured." }, 503, origin, allowed);
 
+    const clientKey = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    const rateLimit = await env.API_RATE_LIMITER.limit({ key: clientKey });
+    if (!rateLimit.success) {
+      return response({ error: "Rate limit exceeded. Please wait before generating another assessment." }, 429, origin, allowed);
+    }
+
     const contentLength = Number(request.headers.get("Content-Length") ?? "0");
     if (contentLength > 16_384) return response({ error: "Request is too large." }, 413, origin, allowed);
 
+    let rawBody: string;
+    try {
+      rawBody = await request.text();
+    } catch {
+      return response({ error: "Request body could not be read." }, 400, origin, allowed);
+    }
+    if (new TextEncoder().encode(rawBody).byteLength > 16_384) {
+      return response({ error: "Request is too large." }, 413, origin, allowed);
+    }
+
     let input: unknown;
     try {
-      input = await request.json();
+      input = JSON.parse(rawBody);
     } catch {
       return response({ error: "Request body must be valid JSON." }, 400, origin, allowed);
     }
