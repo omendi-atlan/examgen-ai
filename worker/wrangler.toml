@@ -6,3 +6,11 @@ workers_dev = true
 [vars]
 OPENAI_MODEL = "gpt-4o-mini"
 ALLOWED_ORIGIN = "https://omendi-atlan.github.io"
+
+[[ratelimits]]
+name = "API_RATE_LIMITER"
+namespace_id = "2026120101"
+
+[ratelimits.simple]
+limit = 10
+period = 60
