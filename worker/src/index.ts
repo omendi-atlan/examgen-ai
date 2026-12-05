@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { zodResponseFormat } from "openai/helpers/zod";
-import { ExamSchema, type GeneratedExam, type GeneratedQuestion } from "./schemas.ts";
+import { ExamObjectSchema, ExamSchema, type GeneratedExam, type GeneratedQuestion } from "./schemas.ts";
 import { isValidTotalMarks, isValidDuration } from "./limits.ts";
 
 export interface Env {
@@ -11,9 +11,6 @@ export interface Env {
     limit(options: { key: string }): Promise<{ success: boolean }>;
   };
 }
-
-type QuestionType = "multiple_choice" | "dropdown" | "short_answer" | "long_answer" | "numeric";
-type Difficulty = "foundation" | "intermediate" | "advanced";
 
 const jsonHeaders = {
   "Content-Type": "application/json",
@@ -147,7 +144,7 @@ export default {
           },
           { role: "user", content: prompt }
         ],
-        response_format: zodResponseFormat(ExamSchema, "exam")
+        response_format: zodResponseFormat(ExamObjectSchema, "exam")
       });
 
       const raw = completion.choices[0]?.message?.content;
