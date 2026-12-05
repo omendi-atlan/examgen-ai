@@ -59,4 +59,4 @@ Configure the provider key as a Worker secret, never as a public frontend variab
 - Architecture: docs/ARCHITECTURE.md
 - Roadmap: docs/ROADMAP.md
 - Implementation status: docs/IMPLEMENTATION_STATUS.md
-- Architecture decisions: docs/adr/
+- Architecture decisions: docs/adr/README.md
