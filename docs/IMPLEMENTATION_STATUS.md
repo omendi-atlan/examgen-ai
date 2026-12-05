@@ -16,29 +16,38 @@ This file records verified repository work. A planned feature is not complete un
 ## Work committed to roadmap/phase-0-1-foundation
 
 - Added shared Zod object schemas and deterministic runtime refinements.
-- Adopted the OpenAI Node SDK structured-output helper. Optional properties were converted to explicit nullable properties because strict Structured Outputs requires every field to be present.
+- Adopted the OpenAI Node SDK structured-output helper. Optional properties are explicit nullable fields because strict Structured Outputs requires every field to be present.
 - Added deterministic checks for unique question IDs, objective answer-option consistency, question type/options compatibility, and exact mark reconciliation.
 - Added schema boundary tests for totals 1, 99, 100, 101, 120, 149 and invalid totals including 150.
 - Declared Node.js 22.6+, ESM package mode and .nvmrc.
+- Generated and committed package-lock.json; CI installs with npm ci.
+- Split the monolithic frontend page into typed exam configuration and paper components, a generation hook, and shared exam types.
+- Reused the Worker mark/duration validators in the frontend instead of duplicating the rules.
+- Added Prettier configuration and CI formatting scripts; formatting is awaiting verification on the latest PR head.
 - Updated ESLint to ignore generated output.
 - Added issue and pull-request templates and an MIT license.
 - Corrected README and architecture/roadmap documentation to describe the actual static Pages + Worker deployment.
 - Added ADRs recording the edge-first decision and deferral of OpenNext.
 - Removed the Dockerfile and Compose configuration that advertised an incompatible Next.js server runtime.
 - Added post-deployment Worker health and simulation answer-key verification steps to the Worker deployment workflow.
-- CI exposed a test-mocking incompatibility after adopting the OpenAI SDK; the Worker now injects the runtime fetch implementation so tests can replace it deterministically. The latest commit is awaiting a fresh CI result.
+
+## Verification evidence
+
+- GitHub Actions run 870: npm ci, all 18 unit/API tests, TypeScript typecheck, ESLint and Next.js production build passed after the frontend split and shared-limit change.
+- Earlier CI runs exposed strict structured-output and fetch-mocking issues; both were corrected before the passing run above.
+- Current CI adds a Prettier formatting gate and must pass before Phase 1 is accepted.
 
 ## Phase register
 
-| Phase | Scope                                                          | Status      | Evidence / blocker                                                                                                                                                    |
-| ----- | -------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P0    | Restore/verify production service and truthful deployment docs | BLOCKED     | Post-deploy probes are committed on this branch but have not run on main. Cloudflare secret configuration and a live Worker generation probe still need verification. |
-| P1    | Engineering baseline, schemas, docs and tests                  | IN PROGRESS | Changes committed on the feature branch. CI has not passed yet. No npm lockfile is committed; npm ci remains blocked until a lockfile can be generated and verified.  |
-| P2    | Identity and persistent state                                  | NOT STARTED | Requires Cloudflare D1/KV/R2 provisioning, auth secret configuration and migrations.                                                                                  |
-| P3    | Assessment integrity and marking                               | NOT STARTED | Practice answer/explanation data still reaches the browser. Secure key release requires the P2 persistence and server-side submission workflow.                       |
-| P4    | Source ingestion, question bank and deliverables               | NOT STARTED | Requires R2 and persistent provenance records.                                                                                                                        |
-| P5    | Adaptive learning, E2E, accessibility and performance          | NOT STARTED | Requires the completed application workflows.                                                                                                                         |
-| P6    | Observability, backups, staging, security and load testing     | NOT STARTED | Requires production/staging bindings, secrets and deployment permissions.                                                                                             |
+| Phase | Scope | Status | Evidence / blocker |
+|---|---|---|---|
+| P0 | Restore/verify production service and truthful deployment docs | BLOCKED | Post-deploy probes are committed on this branch but have not run on main. Cloudflare secret configuration and a live Worker generation probe still need verification. |
+| P1 | Engineering baseline, schemas, docs and tests | IN PROGRESS | npm ci, 18 tests, typecheck, lint and build have passed. Prettier gate is pending. Markdown/link validation and final documentation truth review remain. |
+| P2 | Identity and persistent state | NOT STARTED | Requires Cloudflare D1/KV/R2 provisioning, auth secret configuration and migrations. |
+| P3 | Assessment integrity and marking | NOT STARTED | Practice answer/explanation data still reaches the browser. Secure key release requires the P2 persistence and server-side submission workflow. |
+| P4 | Source ingestion, question bank and deliverables | NOT STARTED | Requires R2 and persistent provenance records. |
+| P5 | Adaptive learning, E2E, accessibility and performance | NOT STARTED | Requires the completed application workflows. |
+| P6 | Observability, backups, staging, security and load testing | NOT STARTED | Requires production/staging bindings, secrets and deployment permissions. |
 
 ## Release rule
 
