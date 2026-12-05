@@ -32,6 +32,21 @@ jobs:
             git push origin "HEAD:$BRANCH"
           fi
       - run: npm ci
+      - name: Format source
+        run: npm run format
+      - name: Commit formatting on same-repository pull requests
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app components hooks types worker/src tests docs README.md package.json .github .prettierrc.json .prettierignore eslint.config.mjs next.config.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style: format project with Prettier"
+            git push origin "HEAD:$BRANCH"
+          fi
+      - run: npm run format:check
       - run: npm run test:unit
       - run: npm run typecheck
       - run: npm run lint
