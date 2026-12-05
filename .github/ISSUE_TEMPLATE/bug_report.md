@@ -18,9 +18,11 @@ labels: ["bug"]
 ## Actual behaviour
 
 ## Environment
+
 - Browser:
 - Frontend version / commit:
 - API environment:
 
 ## Evidence
+
 Remove secrets, personal data and examination answer keys before attaching logs or screenshots.

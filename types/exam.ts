@@ -1,9 +1,5 @@
 export type QuestionType =
-  | "multiple_choice"
-  | "dropdown"
-  | "short_answer"
-  | "long_answer"
-  | "numeric";
+  "multiple_choice" | "dropdown" | "short_answer" | "long_answer" | "numeric";
 
 export type Question = {
   id: string;

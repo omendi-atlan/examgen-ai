@@ -1,6 +1,11 @@
 import OpenAI from "openai";
 import { zodResponseFormat } from "openai/helpers/zod";
-import { ExamObjectSchema, ExamSchema, type GeneratedExam, type GeneratedQuestion } from "./schemas.ts";
+import {
+  ExamObjectSchema,
+  ExamSchema,
+  type GeneratedExam,
+  type GeneratedQuestion,
+} from "./schemas.ts";
 import { isValidTotalMarks, isValidDuration } from "./limits.ts";
 
 export interface Env {
@@ -15,7 +20,7 @@ export interface Env {
 const jsonHeaders = {
   "Content-Type": "application/json",
   "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff"
+  "X-Content-Type-Options": "nosniff",
 };
 
 function response(body: unknown, status = 200, origin = "", allowed = ""): Response {
@@ -31,12 +36,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function validateExam(value: unknown, subject: string, totalMarks: number, durationMinutes: number): value is GeneratedExam {
+function validateExam(
+  value: unknown,
+  subject: string,
+  totalMarks: number,
+  durationMinutes: number,
+): value is GeneratedExam {
   const parsed = ExamSchema.safeParse(value);
-  return parsed.success &&
+  return (
+    parsed.success &&
     parsed.data.subject === subject &&
     parsed.data.totalMarks === totalMarks &&
-    parsed.data.durationMinutes === durationMinutes;
+    parsed.data.durationMinutes === durationMinutes
+  );
 }
 
 export default {
@@ -63,16 +75,23 @@ export default {
     if (url.pathname !== "/api/examinations/generate" || request.method !== "POST") {
       return response({ error: "Not found." }, 404, origin, allowed);
     }
-    if (!env.OPENAI_API_KEY) return response({ error: "AI service is not configured." }, 503, origin, allowed);
+    if (!env.OPENAI_API_KEY)
+      return response({ error: "AI service is not configured." }, 503, origin, allowed);
 
     const clientKey = request.headers.get("CF-Connecting-IP") ?? "unknown";
     const rateLimit = await env.API_RATE_LIMITER.limit({ key: clientKey });
     if (!rateLimit.success) {
-      return response({ error: "Rate limit exceeded. Please wait before generating another assessment." }, 429, origin, allowed);
+      return response(
+        { error: "Rate limit exceeded. Please wait before generating another assessment." },
+        429,
+        origin,
+        allowed,
+      );
     }
 
     const contentLength = Number(request.headers.get("Content-Length") ?? "0");
-    if (contentLength > 16_384) return response({ error: "Request is too large." }, 413, origin, allowed);
+    if (contentLength > 16_384)
+      return response({ error: "Request is too large." }, 413, origin, allowed);
 
     let rawBody: string;
     try {
@@ -90,7 +109,8 @@ export default {
     } catch {
       return response({ error: "Request body must be valid JSON." }, 400, origin, allowed);
     }
-    if (!isRecord(input)) return response({ error: "Invalid examination configuration." }, 400, origin, allowed);
+    if (!isRecord(input))
+      return response({ error: "Invalid examination configuration." }, 400, origin, allowed);
 
     const subject = typeof input.subject === "string" ? input.subject.trim() : "";
     const topics = Array.isArray(input.topics) ? input.topics : [];
@@ -99,14 +119,27 @@ export default {
     const mode = input.mode;
     const difficulty = input.difficulty;
     if (
-      subject.length < 2 || subject.length > 160 ||
-      topics.length < 1 || topics.length > 20 ||
-      !topics.every((topic) => typeof topic === "string" && topic.trim().length >= 2 && topic.length <= 120) ||
+      subject.length < 2 ||
+      subject.length > 160 ||
+      topics.length < 1 ||
+      topics.length > 20 ||
+      !topics.every(
+        (topic) => typeof topic === "string" && topic.trim().length >= 2 && topic.length <= 120,
+      ) ||
       !isValidTotalMarks(totalMarks) ||
       !isValidDuration(durationMinutes) ||
       (mode !== "practice" && mode !== "simulation") ||
       !["balanced", "foundation", "challenging", "advanced"].includes(String(difficulty))
-    ) return response({ error: "Invalid examination configuration. Check subject, topics, marks, duration, mode and difficulty." }, 400, origin, allowed);
+    )
+      return response(
+        {
+          error:
+            "Invalid examination configuration. Check subject, topics, marks, duration, mode and difficulty.",
+        },
+        400,
+        origin,
+        allowed,
+      );
 
     const cleanTopics = (topics as string[]).map((topic) => topic.trim());
     const visualRequirements = input.visualRequirements === true;
@@ -125,7 +158,7 @@ export default {
       `The marks across all questions must sum to exactly ${totalMarks}.`,
       visualRequirements
         ? "If an essential visual is needed, add a visualDescription string to the question; do not claim an image was generated."
-        : "Avoid requiring visuals unless academically essential."
+        : "Avoid requiring visuals unless academically essential.",
     ].join("\n");
 
     try {
@@ -133,7 +166,7 @@ export default {
         apiKey: env.OPENAI_API_KEY,
         timeout: 45_000,
         maxRetries: 0,
-        fetch: (url, init) => globalThis.fetch(url, init)
+        fetch: (url, init) => globalThis.fetch(url, init),
       });
       const completion = await client.chat.completions.create({
         model: env.OPENAI_MODEL ?? "gpt-4o-mini",
@@ -141,24 +174,41 @@ export default {
         messages: [
           {
             role: "system",
-            content: "You are an expert academic assessment designer. Return a schema-conforming assessment only. Never claim to predict a real examination."
+            content:
+              "You are an expert academic assessment designer. Return a schema-conforming assessment only. Never claim to predict a real examination.",
           },
-          { role: "user", content: prompt }
+          { role: "user", content: prompt },
         ],
-        response_format: zodResponseFormat(ExamObjectSchema, "exam")
+        response_format: zodResponseFormat(ExamObjectSchema, "exam"),
       });
 
       const raw = completion.choices[0]?.message?.content;
-      if (!raw) return response({ error: "The AI provider returned an empty response." }, 502, origin, allowed);
+      if (!raw)
+        return response(
+          { error: "The AI provider returned an empty response." },
+          502,
+          origin,
+          allowed,
+        );
 
       let candidate: unknown;
       try {
         candidate = JSON.parse(raw);
       } catch {
-        return response({ error: "The generated assessment was not valid JSON. Please retry." }, 422, origin, allowed);
+        return response(
+          { error: "The generated assessment was not valid JSON. Please retry." },
+          422,
+          origin,
+          allowed,
+        );
       }
       if (!validateExam(candidate, subject, totalMarks, durationMinutes)) {
-        return response({ error: "Generated assessment failed quality validation. Please retry." }, 422, origin, allowed);
+        return response(
+          { error: "Generated assessment failed quality validation. Please retry." },
+          422,
+          origin,
+          allowed,
+        );
       }
 
       const exam = ExamSchema.parse(candidate);
@@ -174,14 +224,29 @@ export default {
     } catch (error) {
       if (error instanceof OpenAI.APIError) {
         if (error.status === 429) {
-          return response({ error: "The AI service is busy. Please retry shortly." }, 503, origin, allowed);
+          return response(
+            { error: "The AI service is busy. Please retry shortly." },
+            503,
+            origin,
+            allowed,
+          );
         }
-        return response({ error: "The AI provider could not complete the request." }, 502, origin, allowed);
+        return response(
+          { error: "The AI provider could not complete the request." },
+          502,
+          origin,
+          allowed,
+        );
       }
       if (error instanceof Error && error.name === "TimeoutError") {
         return response({ error: "The AI request timed out. Please retry." }, 504, origin, allowed);
       }
-      return response({ error: "Request could not be processed. Please retry." }, 500, origin, allowed);
+      return response(
+        { error: "Request could not be processed. Please retry." },
+        500,
+        origin,
+        allowed,
+      );
     }
-  }
+  },
 };

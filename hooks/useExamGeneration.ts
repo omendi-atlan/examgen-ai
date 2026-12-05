@@ -35,15 +35,17 @@ export function useExamGeneration() {
     try {
       const apiBase = process.env.NEXT_PUBLIC_EXAMGEN_API_URL;
       if (!apiBase) {
-        throw new Error("The AI service is not connected. Configure NEXT_PUBLIC_EXAMGEN_API_URL in the frontend build environment.");
+        throw new Error(
+          "The AI service is not connected. Configure NEXT_PUBLIC_EXAMGEN_API_URL in the frontend build environment.",
+        );
       }
 
       const response = await fetch(`${apiBase.replace(/\/$/, "")}/api/examinations/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(config)
+        body: JSON.stringify(config),
       });
-      const data = await response.json() as GenerationResponse;
+      const data = (await response.json()) as GenerationResponse;
       if (!response.ok || !data.exam) {
         throw new Error(data.error || "Generation failed. Please retry.");
       }
