@@ -2,37 +2,61 @@
 
 AI-assisted examination generation and personalised revision platform.
 
-## Current release: 0.2.0 foundation
+## Current architecture
 
-This repository contains the first deployable application foundation: a responsive Next.js student workspace, configurable practice/simulation assessments, a server-side AI generation endpoint, objective scoring, Docker deployment files, and CI checks.
+EXAMGEN AI currently uses a **static Next.js frontend on GitHub Pages** and a **Cloudflare Worker API** for AI generation. The browser never receives the OpenAI provider key. The Worker validates requests and generated assessments against a shared Zod schema, including question uniqueness and exact mark reconciliation.
 
-### Stack
-- Next.js App Router, React and TypeScript
-- OpenAI API (server-side only)
-- Zod request/response validation
-- Docker / Docker Compose
-- GitHub Actions
+This is a foundation release, not yet a complete account-based examination platform. Authentication, durable user-owned exams and attempts, secure server-side marking, source ingestion, question-bank workflows, exports and operational monitoring are not yet implemented.
 
-### Run locally
-```bash
-cp .env.example .env.local
-# Set OPENAI_API_KEY in .env.local
-npm install
-npm run dev
-```
-Open http://localhost:3000.
+## Stack
 
-### Run with Docker
-```bash
-cp .env.example .env
-# Set OPENAI_API_KEY in .env
-docker compose up --build
-```
+- Next.js 15, React 19 and TypeScript (static export)
+- Cloudflare Workers and Wrangler
+- OpenAI Node SDK with structured outputs
+- Zod schema validation
+- Node.js 22.6+
 
-### Security
-Never commit `.env.local`, `.env`, credentials, or API keys. Configure secrets in the deployment environment. If an API key has been exposed, revoke it and issue a replacement.
+## Local development
 
-### Scope and accuracy
-The sample assessment is demonstration content, not a verified curriculum paper. The current generation endpoint creates validated question sets. Objective items can be scored locally; written responses still require a rubric-based marking service. Authentication, persistent question-bank workflows, source-document ingestion, visual approval, adaptive revision scheduling and PDF exports are planned modules, not claimed as completed functionality.
+Install frontend dependencies with npm install.
 
-See [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).
+Set NEXT_PUBLIC_EXAMGEN_API_URL=http://localhost:8787 in the frontend build environment.
+
+Run the frontend with npm run dev. In a separate terminal, run the API with:
+
+    cd worker
+    npx wrangler dev
+
+Configure the provider key as a Worker secret, never as a public frontend variable:
+
+    cd worker
+    npx wrangler secret put OPENAI_API_KEY
+
+## Validation
+
+    npm run test
+    npm run typecheck
+    npm run lint
+    npm run build
+
+## Deployment
+
+- Frontend: GitHub Pages static export.
+- API: Cloudflare Worker deployed from the worker directory.
+- Provider credentials: Cloudflare Worker secrets.
+- Production health and generation probes must pass after deployment; a successful build is not proof that the live service works.
+
+## Security and current limitations
+
+- Simulation generation strips answer and explanation fields before returning the student paper.
+- Practice mode currently returns answer/explanation data in the generated payload. Do not use it for confidential or formal examinations until Phase 3 moves key release and marking behind a durable server-side submission workflow.
+- Current rate limiting is per client IP. It is not a per-user quota and can affect users sharing a campus NAT.
+- The browser's current exam and responses are session state only; refreshing loses them.
+- No authentication, tenant isolation, D1 persistence, R2 source storage, or durable attempt lifecycle is currently claimed.
+
+## Project documentation
+
+- Architecture: docs/ARCHITECTURE.md
+- Roadmap: docs/ROADMAP.md
+- Implementation status: docs/IMPLEMENTATION_STATUS.md
+- Architecture decisions: docs/adr/
