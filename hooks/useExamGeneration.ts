@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { isValidDuration, isValidTotalMarks } from "@/worker/src/limits";
 import type { Exam, ExamGenerationConfig } from "@/types/exam";
 
 type GenerationResponse = {
@@ -14,11 +15,11 @@ export function useExamGeneration() {
   const [error, setError] = useState("");
 
   const generate = useCallback(async (config: ExamGenerationConfig) => {
-    if (!Number.isInteger(config.totalMarks) || config.totalMarks < 1 || config.totalMarks >= 150) {
+    if (!isValidTotalMarks(config.totalMarks)) {
       setError("Total marks must be a whole number from 1 to 149.");
       return;
     }
-    if (!Number.isInteger(config.durationMinutes) || config.durationMinutes < 10 || config.durationMinutes > 240) {
+    if (!isValidDuration(config.durationMinutes)) {
       setError("Duration must be a whole number from 10 to 240 minutes.");
       return;
     }
