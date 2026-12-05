@@ -10,8 +10,8 @@ function exam(totalMarks = 5) {
     totalMarks,
     instructions: ["Answer all questions."],
     questions: [
-      { id: "Q1", section: "A", prompt: "Select the arithmetic mean.", type: "multiple_choice", marks: 2, difficulty: "foundation", options: ["2", "3", "4", "5"], answer: "3", explanation: "Sum the values and divide by the count." },
-      { id: "Q2", section: "B", prompt: "Explain the median.", type: "short_answer", marks: 3, difficulty: "intermediate", answer: "The middle ordered value.", explanation: "Order observations first." }
+      { id: "Q1", section: "A", prompt: "Select the arithmetic mean.", type: "multiple_choice", marks: 2, difficulty: "foundation", options: ["2", "3", "4", "5"], answer: "3", explanation: "Sum the values and divide by the count.", visualDescription: null },
+      { id: "Q2", section: "B", prompt: "Explain the median.", type: "short_answer", marks: 3, difficulty: "intermediate", options: null, answer: "The middle ordered value.", explanation: "Order observations first.", visualDescription: null }
     ]
   };
 }
