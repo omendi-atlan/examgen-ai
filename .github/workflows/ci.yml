@@ -4,16 +4,54 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+permissions:
+  contents: write
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm install
-      - run: npm run test
+          node-version-file: .nvmrc
+      - name: Generate lockfile when missing
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit generated lockfile on same-repository pull requests
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: add reproducible npm lockfile"
+            git push origin "HEAD:$BRANCH"
+          fi
+      - run: npm ci
+      - name: Format source
+        run: npm run format
+      - name: Commit formatting on same-repository pull requests
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app components hooks types worker/src tests docs README.md package.json .github .prettierrc.json .prettierignore eslint.config.mjs next.config.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style: format project with Prettier"
+            git push origin "HEAD:$BRANCH"
+          fi
+      - run: npm run format:check
+      - run: npm run lint:docs
+      - run: npm run test:unit
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress README.md docs/

@@ -10,7 +10,7 @@ The repository must be public to use GitHub Pages on GitHub Free. In GitHub, ope
 
 Open **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**, and save. The workflow in .github/workflows/deploy-pages.yml builds the Next.js static export and publishes out/.
 
-Expected site URL: https://omendi-atlan.github.io/examgen-ai/.
+Expected site URL: [https://omendi-atlan.github.io/examgen-ai/](https://omendi-atlan.github.io/examgen-ai/).
 
 ## 3. Create the external AI API
 
@@ -25,7 +25,7 @@ The Worker is deployed by .github/workflows/deploy-worker.yml when worker/ chang
 
 ## 4. Connect the website to the Worker
 
-After deployment, copy the Worker URL, normally https://examgen-ai-api.<your-workers-subdomain>.workers.dev. In GitHub, open **Settings → Secrets and variables → Actions → Variables → New repository variable** and add:
+After deployment, copy the Worker URL, normally a URL in the form `https://examgen-ai-api.your-workers-subdomain.workers.dev`. In GitHub, open **Settings → Secrets and variables → Actions → Variables → New repository variable** and add:
 
 - Name: NEXT_PUBLIC_EXAMGEN_API_URL
 - Value: the Worker base URL, with no trailing slash.

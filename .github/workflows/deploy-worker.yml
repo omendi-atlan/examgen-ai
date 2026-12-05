@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - "worker/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 jobs:
@@ -11,8 +14,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install Worker bundle dependencies
+        run: npm ci
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
+      - name: Verify deployed Worker health
+        env:
+          WORKER_URL: https://examgen-ai-api.omendi72.workers.dev
+        run: curl --fail --silent --show-error "$WORKER_URL/health"
+      - name: Verify safe simulation generation and key stripping
+        env:
+          WORKER_URL: https://examgen-ai-api.omendi72.workers.dev
+        run: |
+          response=$(curl --fail --silent --show-error -X POST "$WORKER_URL/api/examinations/generate" \
+            -H "Origin: https://omendi-atlan.github.io" \
+            -H "Content-Type: application/json" \
+            -d '{"subject":"Statistics","topics":["Mean"],"totalMarks":5,"durationMinutes":10,"mode":"simulation","difficulty":"foundation"}')
+          echo "$response" | jq -e '.exam.questions | length > 0 and all(.[]; (has("answer") or has("explanation")) | not)'
