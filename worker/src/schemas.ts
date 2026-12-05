@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** Shared model-response and API-boundary contract. */
-export const QuestionSchema = z.object({
+/** Plain object schemas are used to produce the provider's JSON Schema. */
+export const QuestionObjectSchema = z.object({
   id: z.string().min(1).max(80),
   section: z.string().min(1).max(100),
   prompt: z.string().min(5).max(5000),
@@ -12,7 +12,9 @@ export const QuestionSchema = z.object({
   answer: z.string().max(5000),
   explanation: z.string().max(5000),
   visualDescription: z.string().max(1000).optional(),
-}).strict().superRefine((question, context) => {
+}).strict();
+
+export const QuestionSchema = QuestionObjectSchema.superRefine((question, context) => {
   const objective = question.type === "multiple_choice" || question.type === "dropdown";
   if (objective) {
     if (!question.options || new Set(question.options).size !== question.options.length) {
@@ -25,14 +27,26 @@ export const QuestionSchema = z.object({
   }
 });
 
-export const ExamSchema = z.object({
+/** Plain object form is required by OpenAI's strict structured-output schema helper. */
+export const ExamObjectSchema = z.object({
   title: z.string().min(3).max(180),
   subject: z.string().min(2).max(160),
   durationMinutes: z.number().int().min(10).max(240),
   totalMarks: z.number().int().min(1).max(149),
   instructions: z.array(z.string().min(1).max(500)).min(1).max(12),
-  questions: z.array(QuestionSchema).min(1).max(30),
-}).strict().superRefine((exam, context) => {
+  questions: z.array(QuestionObjectSchema).min(1).max(30),
+}).strict();
+
+/** Runtime refinement adds academic invariants JSON Schema cannot express. */
+export const ExamSchema = ExamObjectSchema.superRefine((exam, context) => {
+  exam.questions.forEach((question, index) => {
+    const parsed = QuestionSchema.safeParse(question);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        context.addIssue({ ...issue, path: ["questions", index, ...issue.path] });
+      }
+    }
+  });
   const ids = exam.questions.map((question) => question.id);
   if (new Set(ids).size !== ids.length) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: "Question IDs must be unique.", path: ["questions"] });
@@ -43,5 +57,5 @@ export const ExamSchema = z.object({
   }
 });
 
-export type GeneratedQuestion = z.infer<typeof QuestionSchema>;
-export type GeneratedExam = z.infer<typeof ExamSchema>;
+export type GeneratedQuestion = z.infer<typeof QuestionObjectSchema>;
+export type GeneratedExam = z.infer<typeof ExamObjectSchema>;
