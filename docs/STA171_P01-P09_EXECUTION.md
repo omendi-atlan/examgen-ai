@@ -95,7 +95,7 @@ These are newly authored practice items aligned to the six outcomes, not copied 
 
 A campus team records (a) each student's programme name, (b) student satisfaction on a five-point scale, and (c) time in minutes to complete a quiz. Classify each variable by data type and measurement scale.
 
-**Expected answer**
+#### Expected answer
 
 - Programme: qualitative/categorical, nominal.
 - Satisfaction rating: categorical/ordinal.
