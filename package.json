@@ -2,6 +2,7 @@
   "name": "examgen-ai",
   "version": "0.3.0",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=22.6.0"
   },
