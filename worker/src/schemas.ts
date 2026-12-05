@@ -8,10 +8,11 @@ export const QuestionObjectSchema = z.object({
   type: z.enum(["multiple_choice", "dropdown", "short_answer", "long_answer", "numeric"]),
   marks: z.number().int().positive().max(149),
   difficulty: z.enum(["foundation", "intermediate", "advanced"]),
-  options: z.array(z.string().min(1).max(300)).min(2).max(6).optional(),
+  // Structured Outputs requires every property to be present; null represents absence.
+  options: z.array(z.string().min(1).max(300)).min(2).max(6).nullable(),
   answer: z.string().max(5000),
   explanation: z.string().max(5000),
-  visualDescription: z.string().max(1000).optional(),
+  visualDescription: z.string().max(1000).nullable(),
 }).strict();
 
 export const QuestionSchema = QuestionObjectSchema.superRefine((question, context) => {
@@ -22,8 +23,8 @@ export const QuestionSchema = QuestionObjectSchema.superRefine((question, contex
     } else if (!question.options.includes(question.answer)) {
       context.addIssue({ code: z.ZodIssueCode.custom, message: "The answer must match one of the objective options.", path: ["answer"] });
     }
-  } else if (question.options !== undefined) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: "Written and numeric questions must not contain options.", path: ["options"] });
+  } else if (question.options !== null) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Written and numeric questions must use null options.", path: ["options"] });
   }
 });
 
