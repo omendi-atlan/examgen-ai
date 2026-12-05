@@ -25,7 +25,7 @@ The Worker is deployed by .github/workflows/deploy-worker.yml when worker/ chang
 
 ## 4. Connect the website to the Worker
 
-After deployment, copy the Worker URL, normally a URL in the form [https://examgen-ai-api.your-workers-subdomain.workers.dev](https://examgen-ai-api.your-workers-subdomain.workers.dev). In GitHub, open **Settings → Secrets and variables → Actions → Variables → New repository variable** and add:
+After deployment, copy the Worker URL, normally a URL in the form `https://examgen-ai-api.your-workers-subdomain.workers.dev`. In GitHub, open **Settings → Secrets and variables → Actions → Variables → New repository variable** and add:
 
 - Name: NEXT_PUBLIC_EXAMGEN_API_URL
 - Value: the Worker base URL, with no trailing slash.
