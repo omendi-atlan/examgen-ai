@@ -36,8 +36,10 @@ function generatedExam() {
         type: "short_answer",
         marks: 3,
         difficulty: "intermediate",
+        options: null,
         answer: "The middle value after ordering the data.",
-        explanation: "Order the observations before locating the middle."
+        explanation: "Order the observations before locating the middle.",
+        visualDescription: null
       }
     ]
   };
