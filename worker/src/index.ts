@@ -132,7 +132,8 @@ export default {
       const client = new OpenAI({
         apiKey: env.OPENAI_API_KEY,
         timeout: 45_000,
-        maxRetries: 0
+        maxRetries: 0,
+        fetch: (url, init) => globalThis.fetch(url, init)
       });
       const completion = await client.chat.completions.create({
         model: env.OPENAI_MODEL ?? "gpt-4o-mini",
