@@ -1,0 +1,47 @@
+import { z } from "zod";
+
+/** Shared model-response and API-boundary contract. */
+export const QuestionSchema = z.object({
+  id: z.string().min(1).max(80),
+  section: z.string().min(1).max(100),
+  prompt: z.string().min(5).max(5000),
+  type: z.enum(["multiple_choice", "dropdown", "short_answer", "long_answer", "numeric"]),
+  marks: z.number().int().positive().max(149),
+  difficulty: z.enum(["foundation", "intermediate", "advanced"]),
+  options: z.array(z.string().min(1).max(300)).min(2).max(6).optional(),
+  answer: z.string().max(5000),
+  explanation: z.string().max(5000),
+  visualDescription: z.string().max(1000).optional(),
+}).strict().superRefine((question, context) => {
+  const objective = question.type === "multiple_choice" || question.type === "dropdown";
+  if (objective) {
+    if (!question.options || new Set(question.options).size !== question.options.length) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Objective questions require 2–6 distinct options.", path: ["options"] });
+    } else if (!question.options.includes(question.answer)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "The answer must match one of the objective options.", path: ["answer"] });
+    }
+  } else if (question.options !== undefined) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Written and numeric questions must not contain options.", path: ["options"] });
+  }
+});
+
+export const ExamSchema = z.object({
+  title: z.string().min(3).max(180),
+  subject: z.string().min(2).max(160),
+  durationMinutes: z.number().int().min(10).max(240),
+  totalMarks: z.number().int().min(1).max(149),
+  instructions: z.array(z.string().min(1).max(500)).min(1).max(12),
+  questions: z.array(QuestionSchema).min(1).max(30),
+}).strict().superRefine((exam, context) => {
+  const ids = exam.questions.map((question) => question.id);
+  if (new Set(ids).size !== ids.length) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Question IDs must be unique.", path: ["questions"] });
+  }
+  const marks = exam.questions.reduce((sum, question) => sum + question.marks, 0);
+  if (marks !== exam.totalMarks) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Question marks must equal the declared total.", path: ["questions"] });
+  }
+});
+
+export type GeneratedQuestion = z.infer<typeof QuestionSchema>;
+export type GeneratedExam = z.infer<typeof ExamSchema>;
