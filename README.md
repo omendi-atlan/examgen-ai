@@ -20,7 +20,7 @@ This is a foundation release, not yet a complete account-based examination platf
 
 Install frontend dependencies with npm install.
 
-Set NEXT_PUBLIC_EXAMGEN_API_URL to [http://localhost:8787](http://localhost:8787) in the frontend build environment.
+Set NEXT_PUBLIC_EXAMGEN_API_URL to `http://localhost:8787` in the frontend build environment.
 
 Run the frontend with npm run dev. In a separate terminal, run the API with:
 
