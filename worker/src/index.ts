@@ -121,7 +121,7 @@ export default {
       `Difficulty: ${difficulty}`,
       `Duration: ${durationMinutes} minutes`,
       `Total marks: exactly ${totalMarks} (must be an integer from 1 through 149; never generate 150 or more)`,
-      "Objective questions must contain 4 distinct options and an answer exactly matching one option. Written questions must not contain options.",
+      "Objective questions must contain 4 distinct options and an answer exactly matching one option. Written questions must set options to null. Every question must include visualDescription as a string or null.",
       `The marks across all questions must sum to exactly ${totalMarks}.`,
       visualRequirements
         ? "If an essential visual is needed, add a visualDescription string to the question; do not claim an image was generated."
