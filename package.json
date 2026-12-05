@@ -13,7 +13,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:unit": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test:unit": "node --experimental-strip-types --test tests/*.test.mjs",
+    "format": "prettier --write \"app/**/*.{ts,tsx,css}\" \"components/**/*.{ts,tsx}\" \"hooks/**/*.ts\" \"types/**/*.ts\" \"worker/src/**/*.ts\" \"tests/**/*.mjs\" \"docs/**/*.md\" \"README.md\" \"package.json\" \"*.{ts,mjs,json}\" \".github/**/*.{yml,md}\"",
+    "format:check": "prettier --check \"app/**/*.{ts,tsx,css}\" \"components/**/*.{ts,tsx}\" \"hooks/**/*.ts\" \"types/**/*.ts\" \"worker/src/**/*.ts\" \"tests/**/*.mjs\" \"docs/**/*.md\" \"README.md\" \"package.json\" \"*.{ts,mjs,json}\" \".github/**/*.{yml,md}\""
   },
   "dependencies": {
     "next": "^15.2.0",
@@ -29,6 +31,7 @@
     "@types/react-dom": "^19.0.3",
     "eslint": "^9.19.0",
     "eslint-config-next": "^15.2.0",
+    "prettier": "^3.4.2",
     "typescript": "^5.7.3"
   }
 }
