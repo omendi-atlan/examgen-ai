@@ -39,15 +39,15 @@ This file records verified repository work. A planned feature is not complete un
 
 ## Phase register
 
-| Phase | Scope | Status | Evidence / blocker |
-|---|---|---|---|
-| P0 | Restore/verify production service and truthful deployment docs | BLOCKED | Post-deploy probes are committed on this branch but have not run on main. Cloudflare secret configuration and a live Worker generation probe still need verification. |
-| P1 | Engineering baseline, schemas, docs and tests | COMPLETE | Run 885 passed the full engineering baseline, including npm ci, 18 tests, typecheck, ESLint, build, Prettier, Markdown lint and lychee. |
-| P2 | Identity and persistent state | NOT STARTED | Requires P0 release path plus Cloudflare D1/KV/R2 provisioning, auth secret configuration and migrations. |
-| P3 | Assessment integrity and marking | NOT STARTED | Practice answer/explanation data still reaches the browser. Secure key release requires persistence and server-side submission workflow. |
-| P4 | Source ingestion, question bank and deliverables | NOT STARTED | Requires R2 and persistent provenance records. |
-| P5 | Adaptive learning, UX, accessibility and performance | NOT STARTED | Requires completed assessment workflows. |
-| P6 | Production operations, observability and security | NOT STARTED | Requires production/staging bindings, secrets and deployment permissions. |
+| Phase | Scope                                                          | Status      | Evidence / blocker                                                                                                                                                    |
+| ----- | -------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0    | Restore/verify production service and truthful deployment docs | BLOCKED     | Post-deploy probes are committed on this branch but have not run on main. Cloudflare secret configuration and a live Worker generation probe still need verification. |
+| P1    | Engineering baseline, schemas, docs and tests                  | COMPLETE    | Run 885 passed the full engineering baseline, including npm ci, 18 tests, typecheck, ESLint, build, Prettier, Markdown lint and lychee.                               |
+| P2    | Identity and persistent state                                  | NOT STARTED | Requires P0 release path plus Cloudflare D1/KV/R2 provisioning, auth secret configuration and migrations.                                                             |
+| P3    | Assessment integrity and marking                               | NOT STARTED | Practice answer/explanation data still reaches the browser. Secure key release requires persistence and server-side submission workflow.                              |
+| P4    | Source ingestion, question bank and deliverables               | NOT STARTED | Requires R2 and persistent provenance records.                                                                                                                        |
+| P5    | Adaptive learning, UX, accessibility and performance           | NOT STARTED | Requires completed assessment workflows.                                                                                                                              |
+| P6    | Production operations, observability and security              | NOT STARTED | Requires production/staging bindings, secrets and deployment permissions.                                                                                             |
 
 ## Release rule
 
