@@ -13,15 +13,29 @@ This file records verified repository work. A planned feature is not complete un
 - Docker files described a Next.js server runtime that conflicts with the static export deployment.
 - No committed npm lockfile was present at audit time.
 
+## Work committed to roadmap/phase-0-1-foundation
+
+- Added a shared Zod contract for generated examinations and questions.
+- Added deterministic checks for unique question IDs, objective answer-option consistency, question type/options compatibility, and exact mark reconciliation.
+- Adopted the OpenAI Node SDK structured-output helper; provider JSON Schema is separated from runtime refinements.
+- Added schema boundary tests for totals 1, 99, 100, 101, 120, 149 and invalid totals including 150.
+- Declared Node.js 22.6+ and added .nvmrc.
+- Updated ESLint to ignore generated output.
+- Added issue and pull-request templates and an MIT license.
+- Corrected README and architecture/roadmap documentation to describe the actual static Pages + Worker deployment.
+- Added ADRs recording the edge-first decision and deferral of OpenNext.
+- Removed the Dockerfile and Compose configuration that advertised an incompatible Next.js server runtime.
+- Added post-deployment Worker health and simulation answer-key verification steps to the Worker deployment workflow.
+
 ## Phase register
 
 | Phase | Scope | Status | Evidence / blocker |
 |---|---|---|---|
-| P0 | Restore/verify production service and truthful deployment docs | BLOCKED | Requires Cloudflare secret access and a live production probe; unavailable through repository source access alone. |
-| P1 | Reproducible engineering baseline, schemas, docs and tests | IN PROGRESS | Branch created; shared Zod contract and architecture decisions are being introduced. Lockfile generation and local CI execution require a package install/runtime. |
+| P0 | Restore/verify production service and truthful deployment docs | BLOCKED | Post-deploy probes are committed on this branch but have not run on main. Cloudflare secret configuration and a live production probe still need verification. |
+| P1 | Engineering baseline, schemas, docs and tests | IN PROGRESS | Changes committed on the feature branch. CI has not yet run. No npm lockfile is committed; npm ci remains blocked until a lockfile can be generated and verified. |
 | P2 | Identity and persistent state | NOT STARTED | Requires Cloudflare D1/KV/R2 provisioning, auth secret configuration and migrations. |
-| P3 | Server-side marking and attempt integrity | NOT STARTED | Depends on P2 persistence and server-side attempt lifecycle. |
-| P4 | Source ingestion, question bank and PDF deliverables | NOT STARTED | Depends on R2 and persistent provenance records. |
+| P3 | Assessment integrity and marking | NOT STARTED | Practice answer/explanation data still reaches the browser. Secure key release requires the P2 persistence and server-side submission workflow. |
+| P4 | Source ingestion, question bank and deliverables | NOT STARTED | Requires R2 and persistent provenance records. |
 | P5 | Adaptive learning, E2E, accessibility and performance | NOT STARTED | Requires the completed application workflows. |
 | P6 | Observability, backups, staging, security and load testing | NOT STARTED | Requires production/staging bindings, secrets and deployment permissions. |
 
