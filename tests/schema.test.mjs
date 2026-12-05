@@ -19,7 +19,7 @@ function exam(totalMarks = 5) {
 test("schema accepts valid examination totals from 1 through 149", () => {
   for (const total of [1, 99, 100, 101, 120, 149]) {
     const value = exam(total);
-    value.questions[0].marks = total - 3;
+    value.questions = [{ ...value.questions[0], marks: total }];
     assert.equal(ExamSchema.safeParse(value).success, true, String(total));
   }
 });
