@@ -23,7 +23,8 @@ This file records verified repository work. A planned feature is not complete un
 - Generated and committed package-lock.json; CI installs with npm ci.
 - Split the monolithic frontend page into typed exam configuration and paper components, a generation hook, and shared exam types.
 - Reused the Worker mark/duration validators in the frontend instead of duplicating the rules.
-- Added Prettier configuration and CI formatting scripts; formatting is awaiting verification on the latest PR head.
+- Added Prettier configuration and CI formatting scripts.
+- Added Markdown lint configuration and a link-checking step to CI.
 - Updated ESLint to ignore generated output.
 - Added issue and pull-request templates and an MIT license.
 - Corrected README and architecture/roadmap documentation to describe the actual static Pages + Worker deployment.
@@ -34,20 +35,21 @@ This file records verified repository work. A planned feature is not complete un
 ## Verification evidence
 
 - GitHub Actions run 870: npm ci, all 18 unit/API tests, TypeScript typecheck, ESLint and Next.js production build passed after the frontend split and shared-limit change.
-- Earlier CI runs exposed strict structured-output and fetch-mocking issues; both were corrected before the passing run above.
-- Current CI adds a Prettier formatting gate and must pass before Phase 1 is accepted.
+- GitHub Actions run 876: npm ci, Prettier formatting and format check, all 18 unit/API tests, typecheck, ESLint and production build passed.
+- Earlier CI runs exposed strict structured-output and fetch-mocking issues; both were corrected before the passing runs above.
+- Markdown lint and lychee link validation have been added to the current workflow and are awaiting their first result.
 
 ## Phase register
 
-| Phase | Scope                                                          | Status      | Evidence / blocker                                                                                                                                                    |
-| ----- | -------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P0    | Restore/verify production service and truthful deployment docs | BLOCKED     | Post-deploy probes are committed on this branch but have not run on main. Cloudflare secret configuration and a live Worker generation probe still need verification. |
-| P1    | Engineering baseline, schemas, docs and tests                  | IN PROGRESS | npm ci, 18 tests, typecheck, lint and build have passed. Prettier gate is pending. Markdown/link validation and final documentation truth review remain.              |
-| P2    | Identity and persistent state                                  | NOT STARTED | Requires Cloudflare D1/KV/R2 provisioning, auth secret configuration and migrations.                                                                                  |
-| P3    | Assessment integrity and marking                               | NOT STARTED | Practice answer/explanation data still reaches the browser. Secure key release requires the P2 persistence and server-side submission workflow.                       |
-| P4    | Source ingestion, question bank and deliverables               | NOT STARTED | Requires R2 and persistent provenance records.                                                                                                                        |
-| P5    | Adaptive learning, E2E, accessibility and performance          | NOT STARTED | Requires the completed application workflows.                                                                                                                         |
-| P6    | Observability, backups, staging, security and load testing     | NOT STARTED | Requires production/staging bindings, secrets and deployment permissions.                                                                                             |
+| Phase | Scope | Status | Evidence / blocker |
+|---|---|---|---|
+| P0 | Restore/verify production service and truthful deployment docs | BLOCKED | Post-deploy probes are committed on this branch but have not run on main. Cloudflare secret configuration and a live Worker generation probe still need verification. |
+| P1 | Engineering baseline, schemas, docs and tests | IN PROGRESS | npm ci, 18 tests, typecheck, lint, build and Prettier pass. Markdown lint and link validation are pending. |
+| P2 | Identity and persistent state | NOT STARTED | Requires Cloudflare D1/KV/R2 provisioning, auth secret configuration and migrations. |
+| P3 | Assessment integrity and marking | NOT STARTED | Practice answer/explanation data still reaches the browser. Secure key release requires the P2 persistence and server-side submission workflow. |
+| P4 | Source ingestion, question bank and deliverables | NOT STARTED | Requires R2 and persistent provenance records. |
+| P5 | Adaptive learning, E2E, accessibility and performance | NOT STARTED | Requires the completed application workflows. |
+| P6 | Observability, backups, staging, security and load testing | NOT STARTED | Requires production/staging bindings, secrets and deployment permissions. |
 
 ## Release rule
 
