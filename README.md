@@ -6,6 +6,18 @@ AI-assisted examination generation and personalised revision platform.
 
 This repository contains the first deployable application foundation: a responsive Next.js student workspace, configurable practice/simulation assessments, a server-side AI generation endpoint, objective scoring, Docker deployment files, and CI checks.
 
+### Visual evidence
+
+The captures below are produced from the built application in headless Chromium. They show the real configuration interface, client-side validation and the current external API configuration boundary.
+
+![ExamGen student workspace](assets/screenshots/examgen-workspace.png)
+
+![ExamGen validation state](assets/screenshots/examgen-validation.png)
+
+![ExamGen API configuration boundary](assets/screenshots/examgen-api-boundary.png)
+
+See [visual evidence provenance and limitations](docs/VISUAL_EVIDENCE.md).
+
 ### Stack
 - Next.js App Router, React and TypeScript
 - OpenAI API (server-side only)
