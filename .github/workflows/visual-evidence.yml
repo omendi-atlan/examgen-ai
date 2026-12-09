@@ -34,7 +34,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Start production server
         run: |
-          npm run start > /tmp/examgen-next.log 2>&1 &
+          python -m http.server 3000 --directory out > /tmp/examgen-static.log 2>&1 &
       - name: Capture actual interface states
         run: node scripts/capture-visuals.mjs
       - name: Commit evidence to the feature branch
