@@ -1,0 +1,51 @@
+name: Visual evidence
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: examgen-visual-evidence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    if: github.actor != 'github-actions[bot]' && github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Run tests, type checks, lint and production build
+        run: |
+          npm test
+          npm run typecheck
+          npm run lint
+          npm run build
+      - name: Install browser capture runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start production server
+        run: |
+          npm run start > /tmp/examgen-next.log 2>&1 &
+      - name: Capture actual interface states
+        run: node scripts/capture-visuals.mjs
+      - name: Commit evidence to the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screenshots
+          if git diff --cached --quiet; then
+            echo "No screenshot changes to commit."
+          else
+            git commit -m "docs: capture ExamGen visual evidence"
+            git push origin HEAD:${{ github.head_ref || github.ref_name }}
+          fi
