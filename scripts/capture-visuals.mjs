@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
-const base = process.env.BASE_URL || "http://127.0.0.1:3000";
+const base = process.env.BASE_URL || "http://127.0.0.1:3000/examgen-ai/";
 const output = "assets/screenshots";
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });
